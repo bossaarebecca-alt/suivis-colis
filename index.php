@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
     <title>Suivi de colis</title>
     <style>
         body { font-family: sans-serif; background: #F8F9FA; color: #0B2545; max-width: 500px; margin: auto; padding: 20px; }

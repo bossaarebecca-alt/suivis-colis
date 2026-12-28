@@ -1,0 +1,77 @@
+/* Style commun à toutes les pages */
+body {
+    font-family: system-ui, sans-serif;
+    background: linear-gradient(180deg, #e8eef7, #F8F9FA 400px);
+    color: #0B2545;
+    max-width: 650px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 20px;
+}
+
+/* Bannière en haut de chaque page */
+body::before {
+    content: "📦 Suivi de colis · Vos colis, pas à pas";
+    display: block;
+    background: #0B2545;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    padding: 18px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+h1, h2 { text-align: center; }
+a { color: #0B2545; font-weight: bold; }
+
+form, .colis {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(11, 37, 69, 0.1);
+}
+.colis { margin-bottom: 15px; }
+.colis form { box-shadow: none; padding: 10px 0 0; }
+
+input, select, button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    margin: 6px 0;
+    border: 1px solid #ccd5e0;
+    border-radius: 10px;
+    font-size: 16px;
+}
+input:focus, select:focus { outline: 2px solid #F77F00; }
+
+button {
+    background: #F77F00;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:hover { background: #d96f00; }
+
+/* Ligne de suivi : la première étape est l'étape actuelle */
+ul { list-style: none; padding: 0 0 0 20px; border-left: 3px solid #ccd5e0; }
+li {
+    position: relative;
+    background: white;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+}
+li::before {
+    content: "";
+    position: absolute;
+    left: -29px;
+    top: 18px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ccd5e0;
+}
+li:first-child { border: 2px solid #2A9D8F; }
+li:first-child::before { background: #2A9D8F; }

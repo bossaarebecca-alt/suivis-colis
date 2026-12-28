@@ -58,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
     <title>Nouveau colis</title>
 </head>
 <body>
@@ -74,6 +75,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endforeach; ?>
         <button type="submit">Enregistrer</button>
     </form>
-    <p><a href="admin.php">Retour au tableau de bord</a></p>
+        <a href="admin.php" style="display:inline-block; background:#0B2545; color:white; padding:10px 16px; border-radius:10px; text-decoration:none;">← Tableau de bord</a>
 </body>
 </html>
