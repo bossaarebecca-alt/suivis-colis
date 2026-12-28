@@ -22,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int) ($_POST['colis_id'] ?? 0);
         $requete = $pdo->prepare('SELECT statut FROM historique WHERE colis_id = ? ORDER BY date_statut DESC, id DESC LIMIT 1');
         $requete->execute([$id]);
-
         // On ajoute une ligne seulement si le statut change
         if ($requete->fetchColumn() !== $statut) {
             $pdo->prepare('INSERT INTO historique (colis_id, statut) VALUES (?, ?)')
@@ -33,23 +32,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-// Recherche par numéro ou par destinataire
-$recherche = trim($_GET['q'] ?? '');
-$requete = $pdo->prepare(
+// Tous les colis avec leur statut actuel
+$tous = $pdo->query(
     'SELECT c.*, (SELECT statut FROM historique h WHERE h.colis_id = c.id
                   ORDER BY date_statut DESC, id DESC LIMIT 1) AS statut
-     FROM colis c
-     WHERE c.numero_suivi LIKE ? OR c.destinataire LIKE ?
-     ORDER BY c.id DESC'
-);
-$requete->execute(["%$recherche%", "%$recherche%"]);
-$liste = $requete->fetchAll();
+     FROM colis c ORDER BY c.id DESC'
+)->fetchAll();
 
-$suivi = $pdo->prepare('SELECT statut, date_statut FROM historique WHERE colis_id = ? ORDER BY date_statut DESC, id DESC');
+// Vrais chiffres, calculés à partir de la base
+$total = count($tous);
+$livres = count(array_filter($tous, fn($c) => $c['statut'] === 'livre'));
+$douane = count(array_filter($tous, fn($c) => $c['statut'] === 'douane'));
 
-// Affiche le numéro par groupes de deux chiffres
-function formater_telephone($numero) {
-    return trim(chunk_split(preg_replace('/[^\d+]/', '', $numero), 2, ' '));
+// Recherche par numéro ou par destinataire
+$recherche = trim($_GET['q'] ?? '');
+$liste = array_filter($tous, fn($c) => $recherche === ''
+    || stripos($c['numero_suivi'] . ' ' . $c['destinataire'], $recherche) !== false);
+
+function e($texte) {
+    return htmlspecialchars((string) $texte);
 }
 ?>
 <!DOCTYPE html>
@@ -58,59 +59,72 @@ function formater_telephone($numero) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tableau de bord</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="theme.css">
     <style>
-        nav { display: flex; justify-content: space-between; margin-bottom: 15px; }
-        nav a { background: #0B2545; color: white; padding: 10px 16px; border-radius: 10px; text-decoration: none; }
-        .colis p { margin: 10px 0; line-height: 1.6; }
-        .tel { letter-spacing: 1px; font-size: 18px; }
-        summary { cursor: pointer; font-weight: bold; padding: 8px 0; }
+        .page { display: flex; flex-wrap: wrap; min-height: 100vh; }
+        aside { flex: 1 1 210px; max-width: 240px; padding: 20px; border-right: 1px solid #1F2937; }
+        aside a { display: block; padding: 10px 12px; border-radius: 8px; margin-top: 6px; }
+        aside a.actif { background: #17233D; border: 1px solid #2B4A80; }
+        main { flex: 4 1 320px; padding: 25px; }
+        .chiffre { font-size: 32px; font-weight: 800; }
+        .colis { margin-top: 14px; }
+        .badge { float: right; padding: 3px 12px; border-radius: 20px; background: #17233D; color: #8AB4FF; font-size: 14px; }
+        .badge.livre { background: #0F2E24; color: #34D399; }
+        .badge.douane { background: #33270F; color: #FBBF24; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        select { flex: 1 1 180px; padding: 12px; font: inherit; color: #E5E9F0; background: #0B0F19; border: 1px solid #2A3446; border-radius: 8px; }
     </style>
 </head>
 <body>
-    <nav>
-        <a href="ajouter_colis.php">+ Nouveau colis</a>
+<div class="page">
+    <aside>
+        <div class="logo">📦 Suivi de colis</div>
+        <a class="actif" href="admin.php">Tableau de bord</a>
+        <a href="ajouter_colis.php">+ Ajouter un colis</a>
+        <a href="index.php">Site public</a>
         <a href="deconnexion.php">Se déconnecter</a>
-    </nav>
-    <h1>Tableau de bord</h1>
-    <form method="get">
-        <input type="search" name="q" placeholder="Numéro ou destinataire" value="<?= htmlspecialchars($recherche) ?>">
-        <button type="submit">Chercher</button>
-    </form>
-    <br>
-    <?php foreach ($liste as $c): ?>
-        <div class="colis">
-            <strong><?= htmlspecialchars($c['numero_suivi']) ?></strong>
-            <p>
-                Destinataire : <?= htmlspecialchars($c['destinataire']) ?><br>
-                Téléphone : <span class="tel"><?= htmlspecialchars(formater_telephone($c['telephone'])) ?></span>
-            </p>
-            <details>
-                <summary>👁 Voir les détails</summary>
-                <p>
-                    Expéditeur : <?= htmlspecialchars($c['expediteur']) ?><br>
-                    Trajet : <?= htmlspecialchars($c['pays_depart']) ?> → <?= htmlspecialchars($c['pays_destination']) ?><br>
-                    Description : <?= htmlspecialchars($c['description'] ?: 'Aucune') ?><br>
-                    Enregistré le <?= date('d/m/Y à H:i', strtotime($c['cree_le'])) ?>
-                </p>
-                <?php $suivi->execute([$c['id']]); ?>
-                <p>
-                    <?php foreach ($suivi->fetchAll() as $h): ?>
-                        <?= $libelles[$h['statut']] ?> : <?= date('d/m/Y à H:i', strtotime($h['date_statut'])) ?><br>
-                    <?php endforeach; ?>
-                </p>
-            </details>
-            <form method="post">
-                <input type="hidden" name="jeton" value="<?= $_SESSION['jeton'] ?>">
-                <input type="hidden" name="colis_id" value="<?= $c['id'] ?>">
-                <select name="statut">
-                    <?php foreach ($libelles as $cle => $texte): ?>
-                        <option value="<?= $cle ?>" <?= $cle === $c['statut'] ? 'selected' : '' ?>><?= $texte ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit">Mettre à jour</button>
-            </form>
+    </aside>
+    <main>
+        <h2>Vue d'ensemble</h2>
+        <div class="cartes">
+            <div class="carte">Colis enregistrés<div class="chiffre"><?= $total ?></div></div>
+            <div class="carte">En douane<div class="chiffre"><?= $douane ?></div></div>
+            <div class="carte">Livrés<div class="chiffre"><?= $livres ?></div></div>
         </div>
-    <?php endforeach; ?>
+
+        <h2>Expéditions</h2>
+        <form method="get">
+            <input type="search" name="q" placeholder="Numéro ou destinataire, puis Entrée" value="<?= e($recherche) ?>">
+        </form>
+
+        <?php foreach ($liste as $c): ?>
+            <div class="carte colis">
+                <span class="badge <?= e($c['statut']) ?>"><?= $libelles[$c['statut']] ?? '' ?></span>
+                <strong><?= e($c['numero_suivi']) ?></strong><br>
+                <?= e($c['destinataire']) ?> · <span class="gris"><?= e($c['pays_depart']) ?> → <?= e($c['pays_destination']) ?></span>
+                <details>
+                    <summary>👁 Voir les détails</summary>
+                    <p>
+                        Expéditeur : <?= e($c['expediteur']) ?><br>
+                        Téléphone : <?= e(trim(chunk_split(preg_replace('/[^\d+]/', '', $c['telephone']), 2, ' '))) ?><br>
+                        Description : <?= e($c['description'] ?: 'Aucune') ?><br>
+                        Enregistré le <?= date('d/m/Y à H:i', strtotime($c['cree_le'])) ?>
+                    </p>
+                </details>
+                <form class="actions" method="post">
+                    <input type="hidden" name="jeton" value="<?= $_SESSION['jeton'] ?>">
+                    <input type="hidden" name="colis_id" value="<?= $c['id'] ?>">
+                    <select name="statut">
+                        <?php foreach ($libelles as $cle => $texte): ?>
+                            <option value="<?= $cle ?>" <?= $cle === $c['statut'] ? 'selected' : '' ?>><?= $texte ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit">Mettre à jour</button>
+                </form>
+            </div>
+        <?php endforeach; ?>
+        <?php if (!$liste): ?><p class="gris">Aucun colis trouvé.</p><?php endif; ?>
+    </main>
+</div>
 </body>
 </html>
