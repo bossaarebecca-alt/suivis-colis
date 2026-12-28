@@ -23,16 +23,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="style.css">
     <title>Connexion</title>
+    <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-    <h1>Connexion administrateur</h1>
-    <p><?= htmlspecialchars($message) ?></p>
-    <form method="post">
-        <p><input type="email" name="email" placeholder="Email" required></p>
-        <p><input type="password" name="mot_de_passe" placeholder="Mot de passe" required></p>
-        <button type="submit">Se connecter</button>
-    </form>
+    <main class="zone" style="max-width:460px; padding-top:60px;">
+        <p><a href="index.php">← Accueil</a></p>
+        <div class="carte">
+            <h2>🔒 Espace administrateur</h2>
+            <p><?= htmlspecialchars($message) ?></p>
+            <form class="recherche" method="post">
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="mot_de_passe" id="mdp" placeholder="Mot de passe" required>
+                <label><input type="checkbox" style="width:auto" onclick="document.getElementById('mdp').type = this.checked ? 'text' : 'password'"> 👁 Afficher le mot de passe</label>
+                <button type="submit">Se connecter</button>
+            </form>
+        </div>
+    </main>
 </body>
 </html>
