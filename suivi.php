@@ -44,12 +44,7 @@ function e($texte) {
     <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-    <header>
-        <nav class="zone">
-            <a class="logo" href="index.php">📦 Suivi de colis</a>
-            <a class="bouton-contour" href="index.php">← Accueil</a>
-        </nav>
-    </header>
+    <?php include 'menu.php'; ?>
 
     <main class="zone">
         <h2>Suivi d'expédition</h2>

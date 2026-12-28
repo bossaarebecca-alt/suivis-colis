@@ -49,3 +49,61 @@ body { background: linear-gradient(rgba(11,15,25,0.90), rgba(11,15,25,0.96)), ur
 .historique li::before { content: ""; position: absolute; left: -30px; top: 16px; width: 14px; height: 14px; border-radius: 50%; background: #3B82F6; }
 .historique li:first-child { border: 1px solid #06B6D4; border-radius: 10px; }
 .historique li:first-child::before { background: #06B6D4; }
+
+/* Fond plus clair : l'entrepôt devient visible */
+body { background: linear-gradient(rgba(11,15,25,0.30), rgba(11,15,25,0.60)), url('fond.jpg') center / cover fixed, #0B0F19; }
+
+/* Étoiles qui bougent et scintillent */
+body::before, body::after { content: "✦"; position: fixed; z-index: 10; pointer-events: none; color: #7DD3FC; font-size: 18px; top: 15%; left: 6%;
+    text-shadow: 30vw 12vh #fff, 62vw -6vh #7DD3FC, 85vw 30vh #fff, 12vw 55vh #7DD3FC, 74vw 68vh #fff, 45vw 75vh #7DD3FC;
+    animation: etoiles 7s ease-in-out infinite alternate; }
+body::after { font-size: 11px; top: 30%; left: 14%; animation-duration: 4s; animation-direction: alternate-reverse; }
+@keyframes etoiles { from { transform: translate(0, 0); opacity: 0.25; } to { transform: translate(25px, -30px); opacity: 1; } }
+
+/* Cartes cliquables */
+.cartes .carte { transition: transform .2s, border-color .2s; }
+.cartes .carte:hover { transform: translateY(-6px); border-color: #06B6D4; }
+details.carte:hover { border-color: #06B6D4; }
+
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
+
+/* Image de fond plus lumineuse, texte avec une ombre pour rester lisible */
+html { background: #0B0F19; }
+body { background: transparent; }
+html::before { content: ""; position: fixed; inset: 0; z-index: -1; filter: brightness(1.5);
+    background: linear-gradient(rgba(11,15,25,0.20), rgba(11,15,25,0.50)), url('fond.jpg') center / cover; }
+h1, h2, .gris { text-shadow: 0 2px 8px #000; }
+
+/* Nouvelles couleurs : bleu océan translucide à la place du noir */
+.carte, .bouton-contour { background: rgba(23, 60, 105, 0.72); border-color: rgba(125, 211, 252, 0.35); backdrop-filter: blur(6px); }
+header, aside { background: rgba(16, 45, 85, 0.75); border-color: rgba(125, 211, 252, 0.25); }
+input, select { background: rgba(255, 255, 255, 0.10); border-color: rgba(125, 211, 252, 0.40); }
+input::placeholder { color: #C7D8EC; }
+select option { background: #173C69; }
+.gris, .liens { color: #C7D8EC; }
+button { background: #0EA5A4; }
+.badge { background: rgba(125, 211, 252, 0.18); color: #BAE6FD; }
+aside a.actif { background: #0EA5A4; border-color: #5EEAD4; }
+
+/* Couleur or */
+.carte, .bouton-contour { background: rgba(48, 36, 12, 0.72); border-color: rgba(245, 197, 66, 0.55); }
+header, aside { background: rgba(35, 27, 10, 0.80); border-color: rgba(245, 197, 66, 0.35); }
+h1, h2, h3, .logo, .chiffre, summary { color: #F5C542; }
+input, select { border-color: rgba(245, 197, 66, 0.50); }
+input:focus { outline-color: #F5C542; }
+select option { background: #30240C; }
+button, aside a.actif { background: linear-gradient(135deg, #FBE08A, #C9961A); color: #1F1600; border-color: #F5C542; }
+.badge { background: rgba(245, 197, 66, 0.18); color: #FBE08A; }
+.cartes .carte:hover, details.carte:hover { border-color: #FBE08A; }
+body::before, body::after { color: #F5C542; }
+.historique li:first-child, .frise li::before { border-color: #F5C542; }
+.historique li::before, .historique li:first-child::before { background: #F5C542; }
+
+/* Toutes les cartes flottent doucement */
+.carte { animation: flotter 5s ease-in-out infinite; }
+.carte:nth-of-type(2n) { animation-delay: -1.7s; }
+.carte:nth-of-type(3n) { animation-delay: -3.3s; }
+@keyframes flotter { 50% { translate: 0 -9px; } }
+/* La carte s'arrête quand on l'utilise, pour cliquer facilement */
+.carte:hover, .carte:focus-within { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .carte { animation: none; } }
