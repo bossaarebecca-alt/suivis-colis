@@ -1,0 +1,44 @@
+/* Thème sombre du site */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #0B0F19; color: #E5E9F0; line-height: 1.6; }
+a { color: #E5E9F0; text-decoration: none; }
+.zone { max-width: 1100px; margin: auto; padding: 0 20px; }
+
+/* Barre du haut */
+header { border-bottom: 1px solid #1F2937; }
+nav { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; min-height: 72px; }
+.logo { font-weight: 800; font-size: 20px; }
+.liens { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; color: #9CA3AF; }
+.bouton-contour { border: 1px solid #1F2937; border-radius: 8px; padding: 8px 14px; background: #121826; }
+
+/* Partie principale */
+.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; padding-top: 70px; padding-bottom: 70px; align-items: center; }
+h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.2; margin: 0 0 18px; }
+.gris { color: #9CA3AF; }
+.carte { background: #121826; border: 1px solid #1F2937; border-radius: 14px; padding: 24px; }
+
+/* Formulaire de recherche */
+form.recherche { display: grid; gap: 10px; margin-top: 28px; }
+input { width: 100%; padding: 14px; font: inherit; color: #E5E9F0; background: #0B0F19; border: 1px solid #2A3446; border-radius: 8px; }
+input:focus { outline: 2px solid #06B6D4; }
+button { padding: 14px; font: inherit; font-weight: 600; color: white; background: #3B82F6; border: 0; border-radius: 8px; cursor: pointer; }
+
+/* Liste des étapes */
+.frise { list-style: none; margin: 0; padding: 0; }
+.frise li { display: flex; gap: 14px; align-items: center; padding: 9px 0; }
+.frise li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 3px solid #06B6D4; }
+
+/* Cartes et questions */
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+h2 { margin: 30px 0 18px; }
+h3 { margin: 0 0 8px; }
+details { margin-bottom: 10px; padding: 16px 20px; }
+summary { cursor: pointer; font-weight: 600; }
+footer { border-top: 1px solid #1F2937; margin-top: 60px; padding: 24px 0; color: #9CA3AF; }
+
+/* Fond : l'entrepôt, assombri pour garder le texte lisible */
+body { background: linear-gradient(rgba(11,15,25,0.90), rgba(11,15,25,0.96)), url('fond.jpg') center / cover fixed, #0B0F19; }
+.frise { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.icone { display: inline-block; padding: 6px 12px; margin-bottom: 14px; border: 1px solid #2A3446; border-radius: 10px; font-size: 22px; }
