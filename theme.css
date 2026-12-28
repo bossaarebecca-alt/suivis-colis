@@ -42,3 +42,10 @@ footer { border-top: 1px solid #1F2937; margin-top: 60px; padding: 24px 0; color
 body { background: linear-gradient(rgba(11,15,25,0.90), rgba(11,15,25,0.96)), url('fond.jpg') center / cover fixed, #0B0F19; }
 .frise { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .icone { display: inline-block; padding: 6px 12px; margin-bottom: 14px; border: 1px solid #2A3446; border-radius: 10px; font-size: 22px; }
+
+/* Frise de l'historique : la première ligne est l'étape actuelle */
+.historique { list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 2px solid #2A3446; }
+.historique li { position: relative; margin-bottom: 14px; padding: 10px 14px; }
+.historique li::before { content: ""; position: absolute; left: -30px; top: 16px; width: 14px; height: 14px; border-radius: 50%; background: #3B82F6; }
+.historique li:first-child { border: 1px solid #06B6D4; border-radius: 10px; }
+.historique li:first-child::before { background: #06B6D4; }
